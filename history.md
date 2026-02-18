@@ -16,6 +16,10 @@
 
 ### 実行したコマンド (主なもの)
 - `npx --package yo --package generator-code -- yo code` (プロジェクトの雛形作成)
+    - **選択オプション**:
+        - Extension Type: **New Extension (TypeScript)**
+        - Bundler: **webpack**
+        - Package Manager: **npm**
 - `npm install @google/generative-ai jsdom turndown marked` (依存ライブラリのインストール)
 - `npm install --save-dev @types/jsdom @types/turndown @types/marked` (型定義ファイルのインストール)
 - `npm run compile` (TypeScriptのビルド)
@@ -35,3 +39,19 @@
 
 4. **Webviewのセキュリティ**:
    - *対処*: 外部スクリプトやスタイルの読み込みを制限し、基本的なCSP (Content Security Policy) に準拠する形にした（スタイルはインラインで記述）。
+
+## 2026-02-18: 対話型サンドボックス機能の実装
+
+### 実装した機能
+1. **複数サンプルコードの対応**:
+   - `GeminiService` のプロンプトを改修し、単一のコードではなく `examples` 配列（タイトル、説明、コード）を含むJSON形式でレスポンスを受け取るように変更。
+
+2.  **Google Colab風UI (Webview)**:
+   - `WebviewProvider` を大幅に改修。各サンプルコードを独立した「セル」として表示。
+   - コードエディタ（textarea）、実行ボタン、実行結果表示エリア（トグル開閉式）をセットにしたUIを実装。
+   - 実行結果エリアはデフォルトで折りたたまれ、実行時またはクリック時に展開される仕様とした。
+
+3.  **対話的なコード実行**:
+   - Webview内の「Run」ボタンから、編集後のコードを拡張機能本体に送信 (`postMessage`) する仕組みを実装。
+   - `DocMateController` に `runCode` メソッドを追加し、受け取ったコードを即座に実行して結果を返すようにした。
+   - これにより、ユーザーはサンプルコードを自由に書き換えて試行錯誤できるようになった。
